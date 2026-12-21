@@ -9,7 +9,7 @@ export default async function CoursesPage() {
       <div className="grid gap-3 border-b border-emerald-950/15 pb-7 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-700">
-            Curriculum · 06 courses
+            Curriculum · {courses.length} courses
           </p>
           <h1 className="font-serif text-4xl font-black tracking-tight text-emerald-950 sm:text-5xl">
             Course index

@@ -1,6 +1,24 @@
 # Course Catalog Labs
 
-This repository contains the complete Course Catalog coursework.
+This repository contains the Course Catalog coursework and the final project implementation.
+
+## Final project: local Docker run
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build --wait
+```
+
+The committed environment values are for local development only. Replace them before any public deployment.
+
+- Frontend: http://localhost:3000
+- API docs: http://localhost:8000/docs
+- GraphQL: http://localhost:8000/graphql
+- Health: http://localhost:8000/health
+
+Local demo accounts: `admin@example.com` / `admin-demo-password` and `aigerim@example.com` / `aigerim-demo-pass`. Students can also create accounts at `/register`.
+
+The current final-project work adds account registration, protected catalog mutations, student-owned enrollment views and cancellation, admin course management, live course counters, and a Docker Compose setup. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for access decisions and current limitations.
 
 Lab 8 adds GraphQL alongside REST and two My courses pages for comparison.
 

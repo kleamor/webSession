@@ -18,3 +18,16 @@ course-catalog-api-v2/*.log
 # Editor and operating-system files
 .DS_Store
 Thumbs.db
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Node / Next.js
+node_modules/
+.next/

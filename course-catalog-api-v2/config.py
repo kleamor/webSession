@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     database_url: str
     sql_echo: bool = False
     graphql_introspection: bool = True
+    frontend_origin: str = "http://localhost:3000"
     secret_key: str = Field(min_length=32)
     access_token_minutes: int = 15
 

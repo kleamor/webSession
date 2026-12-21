@@ -13,6 +13,7 @@ from strawberry.extensions import DisableIntrospection, MaskErrors, MaxAliasesLi
 from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.types import Info
 
+import realtime
 import services
 from auth import can_access_student, get_optional_user
 from db import get_db
@@ -81,7 +82,12 @@ class IsSelfOrAdmin(BasePermission):
 
     def has_permission(self, source, info: Info, **kwargs) -> bool:
         user = info.context.user
-        return user is not None and can_access_student(user, int(source.id))
+        raw_id = getattr(source, "id", kwargs.get("id"))
+        try:
+            student_id = int(raw_id)
+        except (TypeError, ValueError):
+            return False
+        return user is not None and can_access_student(user, student_id)
 
 
 @strawberry.type(name="User")
@@ -101,7 +107,7 @@ class CourseType:
     likes: int
     level: str
 
-    @strawberry.field
+    @strawberry.field(permission_classes=[IsAdmin])
     async def enrollments(self, info: Info) -> list["EnrollmentType"]:
         return await info.context.course_enrollments.load(self.id)
 
@@ -112,7 +118,7 @@ class StudentType:
     name: str
     email: str | None = strawberry.field(permission_classes=[IsSelfOrAdmin])
 
-    @strawberry.field
+    @strawberry.field(permission_classes=[IsSelfOrAdmin])
     async def enrollments(self, info: Info) -> list["EnrollmentType"]:
         return await info.context.enrollments.load(int(self.id))
 
@@ -156,7 +162,7 @@ class Query:
             raise ValueError("limit must be between 1 and 100")
         return info.context.db.scalars(select(Student).order_by(Student.id).limit(limit)).all()
 
-    @strawberry.field
+    @strawberry.field(permission_classes=[IsSelfOrAdmin])
     def student(self, info: Info, id: strawberry.ID) -> StudentType | None:
         try:
             student_id = int(id)
@@ -164,7 +170,7 @@ class Query:
             return None
         return info.context.db.get(Student, student_id)
 
-    @strawberry.field
+    @strawberry.field(permission_classes=[IsAdmin])
     def enrollments(self, info: Info, limit: int = 20) -> list[EnrollmentType]:
         if not 1 <= limit <= 100:
             raise ValueError("limit must be between 1 and 100")
@@ -201,17 +207,24 @@ def as_user_errors(error: services.ServiceError) -> list[UserError]:
 
 @strawberry.type
 class Mutation:
-    @strawberry.mutation
-    def enroll(self, info: Info, input: EnrollInput) -> EnrollPayload:
+    @strawberry.mutation(permission_classes=[IsAuthenticated])
+    async def enroll(self, info: Info, input: EnrollInput) -> EnrollPayload:
+        user = info.context.user
+        if user.role != "admin" and (user.student_id is None or user.student_id != int(input.student_id)):
+            raise StrawberryGraphQLError("You can enroll only yourself")
         try:
-            return EnrollPayload(enrollment=services.enroll(info.context.db, input.course_id, int(input.student_id)))
+            enrollment = services.enroll(info.context.db, input.course_id, int(input.student_id))
+            await realtime.publish(info.context.db, "enrollment.created", str(input.course_id))
+            return EnrollPayload(enrollment=enrollment)
         except services.ServiceError as error:
             return EnrollPayload(user_errors=as_user_errors(error))
 
-    @strawberry.mutation
-    def like_course(self, info: Info, id: strawberry.ID) -> LikePayload:
+    @strawberry.mutation(permission_classes=[IsAuthenticated])
+    async def like_course(self, info: Info, id: strawberry.ID) -> LikePayload:
         try:
-            return LikePayload(course=services.like_course(info.context.db, id))
+            course = services.like_course(info.context.db, id)
+            await realtime.publish(info.context.db, "course.liked", str(id))
+            return LikePayload(course=course)
         except services.ServiceError as error:
             return LikePayload(user_errors=as_user_errors(error))
 

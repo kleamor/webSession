@@ -13,11 +13,7 @@ export type Enrollment = {
   studentName: string;
 };
 
-const API_URL = process.env.API_URL;
-
-if (!API_URL) {
-  throw new Error("API_URL is not set: create .env.local");
-}
+const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 export async function getCourses(): Promise<Course[]> {
   const response = await fetch(`${API_URL}/courses`, { cache: "no-store" });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { login } from "./actions";
 
 export default function LoginPage() {
@@ -19,6 +20,7 @@ export default function LoginPage() {
         {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         <button disabled={pending} className="rounded-xl bg-emerald-700 p-3 font-semibold text-white disabled:opacity-50">{pending ? "Logging in…" : "Log in"}</button>
       </form>
+      <p className="mt-5 text-sm">New here? <Link className="text-sky-700 underline" href="/register">Create an account</Link></p>
     </section>
   );
 }

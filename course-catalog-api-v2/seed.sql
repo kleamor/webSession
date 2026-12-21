@@ -7,12 +7,23 @@ INSERT INTO courses (id, title, description, credits, is_elective, likes, level)
   ('databases-postgresql', 'Relational Databases: PostgreSQL', 'Schemas, SQLAlchemy, and migrations with Alembic.', 5, false, 15, 'intermediate'),
   ('api-design', 'API Design: REST vs GraphQL', 'Comparing REST and GraphQL in one hands-on project.', 4, true, 11, 'advanced'),
   ('web-security', 'Web Security Essentials', 'JWT/OAuth2, XSS, CSRF, and SQL injection defense.', 4, false, 21, 'advanced'),
-  ('ai-integration', 'AI/LLM Integration', 'LLM features in an app via the OpenAI API.', 5, true, 32, 'advanced');
+  ('ai-integration', 'AI/LLM Integration', 'LLM features in an app via the OpenAI API.', 5, true, 32, 'advanced'),
+  ('python-basics', 'Python Basics', 'Syntax, data types and functions.', 4, false, 9, 'beginner'),
+  ('git-teamwork', 'Git and Teamwork', 'Branches, pull requests and code review.', 3, true, 7, 'beginner'),
+  ('html-css', 'HTML and CSS', 'Semantic markup and responsive layout.', 4, false, 8, 'beginner'),
+  ('docker-intro', 'Docker Essentials', 'Images, containers and Compose.', 4, true, 12, 'intermediate'),
+  ('testing-basics', 'Software Testing', 'Unit and integration tests.', 3, true, 6, 'beginner'),
+  ('ux-design', 'UX Design', 'Research, prototypes and usability.', 3, true, 5, 'beginner');
 
 INSERT INTO students (name, email) VALUES
   ('Aigerim Sadykova', 'aigerim@example.com'),
   ('Daniyar Bekov', 'daniyar@example.com'),
-  ('Asel Omarova', 'asel@example.com');
+  ('Asel Omarova', 'asel@example.com'),
+  ('Timur Ahmetov', 'timur@example.com'),
+  ('Dana Serikova', 'dana@example.com'),
+  ('Arman Kassym', 'arman@example.com'),
+  ('Madina Ospanova', 'madina@example.com'),
+  ('Ruslan Iskakov', 'ruslan@example.com');
 
 INSERT INTO enrollments (course_id, student_id) VALUES
   ('modern-frontend', 1),

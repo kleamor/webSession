@@ -19,6 +19,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   } catch {
     return { error: "The API is unavailable. Try again later.", email };
   }
+  if (res.status === 429) return { error: "Too many attempts. Try again in 15 minutes.", email };
   if (!res.ok) return { error: "Invalid e-mail or password", email };
   const { access_token } = (await res.json()) as { access_token: string };
   await saveToken(access_token, 15 * 60);

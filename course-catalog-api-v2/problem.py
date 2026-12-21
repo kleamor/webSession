@@ -2,6 +2,7 @@
 from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from services import ServiceError
 
@@ -11,6 +12,9 @@ PROBLEMS = {
     "ALREADY_ENROLLED": (409, "already-enrolled", "Already enrolled"),
     "COURSE_NOT_FOUND": (404, "course-not-found", "Course not found"),
     "STUDENT_NOT_FOUND": (404, "student-not-found", "Student not found"),
+    "COURSE_ID_TAKEN": (409, "course-id-taken", "Course id already exists"),
+    "COURSE_HAS_ENROLLMENTS": (409, "course-has-enrollments", "Course has active enrollments"),
+    "ENROLLMENT_NOT_FOUND": (404, "enrollment-not-found", "Enrollment not found"),
 }
 
 def problem(request: Request, status: int, title: str, detail: str | None = None, type: str = "about:blank", headers: dict | None = None, **extra) -> JSONResponse:
@@ -30,4 +34,16 @@ def install(app: FastAPI) -> None:
     async def on_http_error(request: Request, exc: StarletteHTTPException):
         title = HTTPStatus(exc.status_code).phrase
         detail = str(exc.detail) if str(exc.detail) != title else None
-        return problem(request, exc.status_code, title, detail, headers=exc.headers)
+        kind = BASE + "rate-limited" if exc.status_code == 429 else "about:blank"
+        return problem(request, exc.status_code, title, detail, kind, headers=exc.headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def on_validation_error(request: Request, exc: RequestValidationError):
+        return problem(
+            request,
+            422,
+            "Validation error",
+            "The request did not match the required format",
+            "https://example.com/problems/validation-error",
+            errors=[{"field": ".".join(str(part) for part in e["loc"][1:]), "message": e["msg"]} for e in exc.errors()],
+        )

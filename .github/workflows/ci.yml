@@ -1,0 +1,20 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: pip install ruff httpx websockets && ruff check --select E4,E7,E9,F course-catalog-api-v2
+      - run: npm ci && npm run lint && npm run build
+        working-directory: course-catalog-v2
+      - run: cp .env.example .env && docker compose up --build --wait
+      - run: docker compose exec -T api alembic check
+      - run: python check_all.py

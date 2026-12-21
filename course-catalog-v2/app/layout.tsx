@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// A fresh CSP nonce needs per-request rendering.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Northstar Course Catalog",
   description: "An editorial course catalog for Advanced Web Technologies",
@@ -52,6 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </Link>
               <Link href="/my-courses" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100">My courses</Link>
               <Link href="/account" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100">Account</Link>
+              <Link href="/admin" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100">Admin</Link>
               <Link
                 href="/about"
                 className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100"
