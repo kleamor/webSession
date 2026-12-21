@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from db import get_db
+import ai
 import auth
 from auth import AdminUser, CurrentUser, can_access_student
 from counter import sql_query_header
@@ -23,6 +24,7 @@ app = FastAPI(title="Course Catalog API")
 app.middleware("http")(sql_query_header)
 problem.install(app)
 app.include_router(auth.router)
+app.include_router(ai.router)
 app.include_router(graphql_app, prefix="/graphql")
 app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin], allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type"], allow_credentials=False, expose_headers=["X-Total-Count"])
 
@@ -68,12 +70,17 @@ def get_course(course_id: str, db: Session = Depends(get_db)):
 
 @app.post("/courses", response_model=CourseOut, status_code=201)
 def create_course(data: CourseIn, _: AdminUser, db: Session = Depends(get_db)):
-    return services.create_course(db, data.model_dump())
+    course = services.create_course(db, data.model_dump())
+    ai.index_course(db, course.id)
+    db.refresh(course)
+    return course
 
 
 @app.put("/courses/{course_id}", response_model=CourseOut)
 async def update_course(course_id: str, data: CourseUpdate, _: AdminUser, db: Session = Depends(get_db)):
     course = services.update_course(db, course_id, data.model_dump())
+    ai.index_course(db, course_id)
+    db.refresh(course)
     await realtime.broadcast({"type": "course.updated", "courseId": course_id})
     return course
 

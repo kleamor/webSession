@@ -19,8 +19,11 @@ Public catalog reads go from the browser to FastAPI. Authenticated mutations use
 - WebSocket subscribers and tickets are also stored in process memory. A second API instance would not receive updates from mutations handled by the first; a shared broker such as Redis Pub/Sub or PostgreSQL `LISTEN`/`NOTIFY` is required for horizontal scaling.
 - SQLAlchemy queries and Pydantic request models constrain inputs. API errors use Problem Details, including validation errors.
 - PostgreSQL stores relational data. Docker Compose persists the database in a named volume. It runs Alembic migrations and creates local demo users when the API starts.
-- A live semantic search and AI recommendation flow still needs OpenAI integration. No embedding model or search threshold is configured yet, so there is no local vector-search fallback to describe.
+
+## AI
+
+Embeddings are stored as `real[]` and compared in Python (small catalog, no pgvector). Mock mode is a hashed bag of words, so it matches shared words only. `SEARCH_MIN_SCORE=0.15` was tried in mock mode with: docker, testing, python, design, xylophone. Live mode needs its own threshold. The AI rate limit is in process memory.
 
 ## Current limitations
 
-Video support is omitted from this submission scope. WebSocket counters work on a single API process. AI recommendation and semantic-search features, the full `check_all.py` suite, CI, and public deployment still need to be completed.
+Video support is omitted from this submission scope. WebSocket counters work on a single API process. Live AI mode is untested with a real key; public deployment is not done.

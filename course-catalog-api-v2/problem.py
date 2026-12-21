@@ -8,6 +8,8 @@ from services import ServiceError
 
 BASE = "https://example.com/problems/"
 PROBLEMS = {
+    "AI_UNAVAILABLE": (503, "ai-unavailable", "AI unavailable"),
+    "AI_BAD_RESPONSE": (502, "ai-bad-response", "AI bad response"),
     "EMAIL_TAKEN": (409, "email-taken", "Email already in use"),
     "ALREADY_ENROLLED": (409, "already-enrolled", "Already enrolled"),
     "COURSE_NOT_FOUND": (404, "course-not-found", "Course not found"),

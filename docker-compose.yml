@@ -16,6 +16,12 @@ services:
   api:
     build: ./course-catalog-api-v2
     environment:
+      AI_MODE: ${AI_MODE:-mock}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+      SEARCH_MIN_SCORE: ${SEARCH_MIN_SCORE:-0.15}
       DATABASE_URL: postgresql+psycopg://catalog_app:${DB_PASSWORD}@db:5432/course_catalog
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}

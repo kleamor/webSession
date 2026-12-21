@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Identity, UniqueConstraint, func, text
+from sqlalchemy import ARRAY, REAL, BigInteger, CheckConstraint, ForeignKey, Identity, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from db import Base
@@ -40,6 +40,15 @@ class Enrollment(Base):
     enrolled_at: Mapped[datetime] = mapped_column(server_default=func.now())
     course: Mapped[Course] = relationship(back_populates="enrollments")
     student: Mapped[Student] = relationship(back_populates="enrollments")
+
+
+class CourseEmbedding(Base):
+    __tablename__ = "course_embeddings"
+    course_id: Mapped[str] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), primary_key=True)
+    model: Mapped[str]
+    content_hash: Mapped[str]
+    embedding: Mapped[list[float]] = mapped_column(ARRAY(REAL))
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
 class User(Base):

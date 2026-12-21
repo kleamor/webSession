@@ -53,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               >
                 Filter
               </Link>
+              <Link href="/assistant" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 hover:bg-sky-100">Assistant</Link>
               <Link href="/my-courses" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100">My courses</Link>
               <Link href="/account" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100">Account</Link>
               <Link href="/admin" className="rounded-full px-3 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-sky-100">Admin</Link>
